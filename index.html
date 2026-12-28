@@ -235,7 +235,7 @@
     // URL do projeto Supabase e CHAVE PÚBLICA (anon / publishable).
     // NUNCA use SUPABASE_SERVICE_ROLE_KEY ou sb_secret_* aqui.
     const SUPABASE_URL = 'https://hqqgluusqwtokljyznal.supabase.co';
-    const SUPABASE_PUBLIC_KEY = 'sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu';
+    const sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu = 'sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu';
 
     const search = new URLSearchParams(window.location.search);
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
@@ -370,11 +370,11 @@
         return;
       }
 
-      if (!SUPABASE_PUBLIC_KEY || SUPABASE_PUBLIC_KEY === 'sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu') {
+      if (!sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu || sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu === 'sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu') {
         badge.textContent = 'Configuração pendente';
         badge.className = 'badge erro';
         msg.textContent = 'A chave pública do Supabase ainda não foi configurada nesta página.';
-        inst.textContent = 'Defina SUPABASE_PUBLIC_KEY em index.html com a chave anon/publishable do projeto.';
+        inst.textContent = 'Defina sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu em index.html com a chave anon/publishable do projeto.';
         return;
       }
 
@@ -382,7 +382,7 @@
         const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
           method: 'GET',
           headers: {
-            apikey: SUPABASE_PUBLIC_KEY,
+            apikey: sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu,
             Authorization: `Bearer ${accessToken}`,
           },
         });
@@ -483,7 +483,7 @@
         const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
           method: 'PUT',
           headers: {
-            apikey: SUPABASE_PUBLIC_KEY,
+            apikey: sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu,
             Authorization: `Bearer ${accessToken}`,
             'Content-Type': 'application/json',
           },
@@ -501,7 +501,7 @@
             await fetch(`${SUPABASE_URL}/rest/v1/rpc/resgatar_convites_pendentes_usuario`, {
               method: 'POST',
               headers: {
-                apikey: SUPABASE_PUBLIC_KEY,
+                apikey: sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu,
                 Authorization: `Bearer ${accessToken}`,
                 'Content-Type': 'application/json',
               },
@@ -516,7 +516,7 @@
                 {
                   method: 'PATCH',
                   headers: {
-                    apikey: SUPABASE_PUBLIC_KEY,
+                    apikey: sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu,
                     Authorization: `Bearer ${accessToken}`,
                     'Content-Type': 'application/json',
                     Prefer: 'return=minimal',
