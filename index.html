@@ -236,12 +236,13 @@
             // Garante que não fique sessão residual presa no navegador após definir a senha
             await client.auth.signOut({ scope: "local" }).catch(() => {});
 
-            passwordForm.style.display = "none";
-            setStatus(
-              "Tudo pronto",
-              "Senha definida! Volte ao aplicativo Odisséia e faça login com seu e-mail e senha.",
-              "ok"
-            );
+            await client.auth.signOut({ scope: "local" }).catch(() => {});
+              passwordForm.style.display = "none";
+              setStatus(
+                "Tudo pronto",
+                "Senha definida! Volte ao aplicativo Odisséia e faça login com seu e-mail e senha.",
+                "ok"
+              );
           });
           return;
         }
