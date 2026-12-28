@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Odisséia — Confirmação</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #f5efe4;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #dfd7c8;
+      border-radius: 16px;
+      padding: 24px;
+      box-sizing: border-box;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #1b365d;
+    }
+    p {
+      margin: 8px 0;
+      line-height: 1.5;
+      font-size: 14.5px;
+      color: #334155;
+    }
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #e6f2ed;
+      color: #2e6f5e;
+    }
+    .badge.erro {
+      background: #fdecec;
+      color: #8e1b1b;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #1b365d;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .nota {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Odisséia</h1>
+    <div id="badge" class="badge">Confirmação</div>
+    <p id="mensagem">Verificando o link recebido...</p>
+    <p id="instrucao"></p>
+    <a class="btn" id="btnApp" href="odisseia://auth/callback">Abrir no app Odisséia</a>
+    <p class="nota">Se o botão acima não abrir o aplicativo, feche esta aba e abra o Odisséia manualmente.</p>
+  </main>
+
+  <script>
+    const search = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const error = hash.get('error') || search.get('error');
+    const errorCode = hash.get('error_code') || search.get('error_code');
+    const errorDesc = hash.get('error_description') || search.get('error_description');
+    const hasToken = hash.has('access_token') || search.has('code');
+
+    const badge = document.getElementById('badge');
+    const msg = document.getElementById('mensagem');
+    const inst = document.getElementById('instrucao');
+
+    if (error || errorCode) {
+      badge.textContent = 'Link inválido ou expirado';
+      badge.className = 'badge erro';
+      msg.textContent = errorCode === 'otp_expired'
+        ? 'Este link já foi utilizado ou expirou.'
+        : 'Não foi possível validar este link automaticamente.';
+      inst.textContent = errorDesc
+        ? 'Abra o aplicativo Odisséia com o mesmo e-mail para entrar, redefinir a senha ou ver seus Convites pendentes.'
+        : 'Volte ao aplicativo Odisséia e tente entrar ou peça um novo envio.';
+    } else if (hasToken) {
+      badge.textContent = 'E-mail confirmado';
+      msg.textContent = 'Seu link foi validado com sucesso.';
+      inst.textContent = 'Volte ao aplicativo Odisséia, entre com sua conta e abra a tela Convites pendentes para aceitar o convite.';
+    } else {
+      badge.textContent = 'Página de retorno';
+      msg.textContent = 'Esta página é usada para redirecionar confirmações e convites do aplicativo Odisséia.';
+      inst.textContent = 'Para usar seus convites, abra o aplicativo Odisséia e acesse Convites pendentes.';
+    }
+  </script>
+</body>
+</html>
