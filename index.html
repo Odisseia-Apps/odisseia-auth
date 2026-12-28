@@ -1,553 +1,199 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Odisséia — Acesso e Convite</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Odisséia — Acesso</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      color-scheme: light;
+      --bg: #F5EFE4;
+      --card: #FCFBF8;
+      --border: #E2DDD3;
+      --primary: #1B365D;
+      --text: #334155;
+      --muted: #64748B;
     }
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 20px;
-      background: #f5efe4;
-      color: #1f2937;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
     }
     .card {
       width: 100%;
       max-width: 440px;
-      background: #ffffff;
-      border: 1px solid #dfd7c8;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 28px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.08);
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.06);
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      color: #1b365d;
-    }
-    p {
-      margin: 8px 0;
-      line-height: 1.5;
-      font-size: 14.5px;
-      color: #334155;
-    }
+    h1 { margin: 0 0 10px; font-size: 24px; color: var(--primary); }
     .badge {
       display: inline-block;
-      margin-bottom: 12px;
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      background: #e6f2ed;
-      color: #2e6f5e;
+      background: #E7EFFA;
+      color: var(--primary);
+      margin-bottom: 14px;
     }
-    .badge.info {
-      background: #e8eef7;
-      color: #1b365d;
-    }
-    .badge.erro {
-      background: #fdecec;
-      color: #8e1b1b;
-    }
-    form {
-      margin-top: 16px;
-      text-align: left;
-    }
-    .campo {
-      margin-bottom: 12px;
-    }
-    label {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #1b365d;
-    }
+    .badge.err { background: #FEE2E2; color: #991B1B; }
+    .badge.ok { background: #DCFCE7; color: #166534; }
+    p { margin: 0 0 14px; line-height: 1.5; font-size: 15px; }
+    .muted { font-size: 13px; color: var(--muted); }
+    form { text-align: left; margin-top: 16px; display: none; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
     input {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 14.5px;
-      color: #111827;
-      background: #ffffff;
+      font-size: 15px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
     }
-    input:focus {
-      outline: none;
-      border-color: #1b365d;
-      box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.12);
-    }
-    input[readonly] {
-      background: #f1f5f9;
-      color: #475569;
-    }
-    .senha-wrap {
-      position: relative;
-    }
-    .senha-wrap input {
-      padding-right: 76px;
-    }
-    .toggle-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: #1b365d;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-    .requisitos {
-      margin: 8px 0 14px;
-      padding: 10px 12px;
-      background: #f5efe4;
-      border: 1px solid #dfd7c8;
-      border-radius: 10px;
-      font-size: 12px;
-      color: #475569;
-    }
-    .requisitos strong {
-      display: block;
-      margin-bottom: 6px;
-      color: #1b365d;
-    }
-    .req {
-      margin: 3px 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .req.ok {
-      color: #2e6f5e;
-      font-weight: 600;
-    }
-    .erro-form {
-      margin: 10px 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #fdecec;
-      color: #8e1b1b;
-      font-size: 13px;
-      display: none;
-    }
-    .btn {
-      display: inline-block;
+    button {
       width: 100%;
-      margin-top: 10px;
       padding: 12px 18px;
-      border: none;
+      border: 0;
       border-radius: 10px;
-      background: #1b365d;
-      color: #ffffff;
-      text-decoration: none;
-      text-align: center;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 15px;
       font-weight: 700;
-      font-size: 14.5px;
       cursor: pointer;
-    }
-    .btn.verde {
-      background: #2e6f5e;
-    }
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .oculto {
-      display: none !important;
-    }
-    .nota {
-      margin-top: 14px;
-      font-size: 12.5px;
-      color: #64748b;
     }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>Odisséia</h1>
-    <div id="badge" class="badge info">Carregando</div>
-    <p id="mensagem">Verificando o link recebido...</p>
-    <p id="instrucao"></p>
+    <div id="statusBadge" class="badge">Carregando</div>
+    <p id="statusText">Verificando o link recebido...</p>
+    <p id="detailText" class="muted"></p>
 
-    <form id="formConta" class="oculto" novalidate>
-      <div class="campo">
-        <label for="email">E-mail</label>
-        <input id="email" type="email" readonly />
-      </div>
-
-      <div class="campo" id="campoNome">
-        <label for="nome">Seu nome</label>
-        <input id="nome" type="text" placeholder="Como deseja aparecer no app" autocomplete="name" />
-      </div>
-
-      <div class="campo">
-        <label for="senha">Criar senha</label>
-        <div class="senha-wrap">
-          <input id="senha" type="password" placeholder="Digite sua senha" autocomplete="new-password" />
-          <button type="button" class="toggle-btn" data-target="senha">Mostrar</button>
-        </div>
-      </div>
-
-      <div class="requisitos">
-        <strong>Requisitos da senha:</strong>
-        <div class="req" id="reqLen">○ Mínimo de 6 caracteres</div>
-        <div class="req" id="reqUpper">○ Pelo menos uma letra maiúscula</div>
-        <div class="req" id="reqLower">○ Pelo menos uma letra minúscula</div>
-        <div class="req" id="reqNum">○ Pelo menos um número</div>
-        <div class="req" id="reqSym">○ Pelo menos um símbolo (ex.: !@#$%)</div>
-      </div>
-
-      <div class="campo">
-        <label for="confirmar">Confirmar senha</label>
-        <div class="senha-wrap">
-          <input id="confirmar" type="password" placeholder="Repita a senha" autocomplete="new-password" />
-          <button type="button" class="toggle-btn" data-target="confirmar">Mostrar</button>
-        </div>
-      </div>
-
-      <div id="erroForm" class="erro-form"></div>
-
-      <button id="btnSalvar" class="btn verde" type="submit">Salvar senha e concluir</button>
-      <p class="nota">Não recarregue esta página antes de concluir.</p>
+    <form id="passwordForm">
+      <label for="newPassword">Defina sua senha (mínimo 6 caracteres)</label>
+      <input id="newPassword" type="password" minlength="6" required autocomplete="new-password" />
+      <button type="submit">Salvar senha e concluir</button>
     </form>
-
-    <a class="btn oculto" id="btnApp" href="odisseia://auth/callback">Abrir no app Odisséia</a>
-    <p class="nota oculto" id="notaApp">
-      Se o botão acima não abrir o aplicativo, feche esta aba e abra o Odisséia manualmente.
-    </p>
   </main>
 
   <script>
-    // URL do projeto Supabase e CHAVE PÚBLICA (anon / publishable).
-    // NUNCA use SUPABASE_SERVICE_ROLE_KEY ou sb_secret_* aqui.
-    const SUPABASE_URL = 'https://hqqgluusqwtokljyznal.supabase.co';
-    const SUPABASE_PUBLIC_KEY = '';
+    const SUPABASE_URL = "https://hqqgluusqwtokljyznal.supabase.co";
+    // Cole APENAS AQUI a Publishable key (sb_publishable_...):
+    const SUPABASE_PUBLIC_KEY = "sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu";
 
-    const search = new URLSearchParams(window.location.search);
-    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const detailText = document.getElementById("detailText");
+    const passwordForm = document.getElementById("passwordForm");
 
-    const accessToken = hash.get('access_token') || '';
-    const urlType = (hash.get('type') || search.get('type') || '').toLowerCase();
-    const error = hash.get('error') || search.get('error');
-    const errorCode = hash.get('error_code') || search.get('error_code');
-    const hasPkceCode = search.has('code');
-
-    // Remove o token da barra de endereço assim que é lido na memória
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
+    function setStatus(label, message, mode = "", detail = "") {
+      statusBadge.textContent = label;
+      statusBadge.className = "badge" + (mode ? ` ${mode}` : "");
+      statusText.textContent = message;
+      detailText.textContent = detail;
     }
-
-    const badge = document.getElementById('badge');
-    const msg = document.getElementById('mensagem');
-    const inst = document.getElementById('instrucao');
-    const form = document.getElementById('formConta');
-    const campoNome = document.getElementById('campoNome');
-    const emailInput = document.getElementById('email');
-    const nomeInput = document.getElementById('nome');
-    const senhaInput = document.getElementById('senha');
-    const confirmarInput = document.getElementById('confirmar');
-    const erroForm = document.getElementById('erroForm');
-    const btnSalvar = document.getElementById('btnSalvar');
-    const btnApp = document.getElementById('btnApp');
-    const notaApp = document.getElementById('notaApp');
-
-    const reqLen = document.getElementById('reqLen');
-    const reqUpper = document.getElementById('reqUpper');
-    const reqLower = document.getElementById('reqLower');
-    const reqNum = document.getElementById('reqNum');
-    const reqSym = document.getElementById('reqSym');
-
-    let usuarioAtual = null;
-    let modoFluxo = 'confirmacao'; // 'invite' | 'recovery' | 'confirmacao'
-
-    function mostrarBotaoApp() {
-      btnApp.classList.remove('oculto');
-      notaApp.classList.remove('oculto');
-    }
-
-    function atualizarRequisito(el, ok, texto) {
-      el.classList.toggle('ok', ok);
-      el.textContent = (ok ? '✓ ' : '○ ') + texto;
-    }
-
-    function validarRegrasSenha(s) {
-      const okLen = s.length >= 6;
-      const okUpper = /[A-Z]/.test(s);
-      const okLower = /[a-z]/.test(s);
-      const okNum = /[0-9]/.test(s);
-      const okSym = /[^A-Za-z0-9]/.test(s);
-
-      atualizarRequisito(reqLen, okLen, 'Mínimo de 6 caracteres');
-      atualizarRequisito(reqUpper, okUpper, 'Pelo menos uma letra maiúscula');
-      atualizarRequisito(reqLower, okLower, 'Pelo menos uma letra minúscula');
-      atualizarRequisito(reqNum, okNum, 'Pelo menos um número');
-      atualizarRequisito(reqSym, okSym, 'Pelo menos um símbolo (ex.: !@#$%)');
-
-      return okLen && okUpper && okLower && okNum && okSym;
-    }
-
-    function mostrarErroForm(texto) {
-      erroForm.textContent = texto;
-      erroForm.style.display = 'block';
-    }
-
-    function limparErroForm() {
-      erroForm.textContent = '';
-      erroForm.style.display = 'none';
-    }
-
-    function traduzirErro(texto) {
-      const m = (texto || '').toLowerCase();
-      if (m.includes('same') || m.includes('different from the old')) {
-        return 'A nova senha precisa ser diferente da senha anterior.';
-      }
-      if (m.includes('password')) {
-        return 'A senha não atende aos requisitos mínimos de segurança.';
-      }
-      if (m.includes('expired') || m.includes('invalid') || m.includes('jwt')) {
-        return 'Sua sessão deste link expirou. Volte ao aplicativo e solicite um novo convite ou redefinição.';
-      }
-      return texto || 'Não foi possível concluir a operação.';
-    }
-
-    document.querySelectorAll('.toggle-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.dataset.target);
-        const mostrando = target.type === 'text';
-        target.type = mostrando ? 'password' : 'text';
-        btn.textContent = mostrando ? 'Mostrar' : 'Ocultar';
-      });
-    });
-
-    senhaInput.addEventListener('input', () => {
-      validarRegrasSenha(senhaInput.value);
-      limparErroForm();
-    });
-
-    confirmarInput.addEventListener('input', limparErroForm);
 
     async function iniciar() {
-      if (error || errorCode) {
-        badge.textContent = 'Link inválido ou expirado';
-        badge.className = 'badge erro';
-        msg.textContent = errorCode === 'otp_expired'
-          ? 'Este link já foi utilizado ou expirou.'
-          : 'Não foi possível validar este link automaticamente.';
-        inst.textContent = 'Abra o aplicativo Odisséia com o mesmo e-mail para entrar, redefinir a senha ou pedir um novo convite.';
-        mostrarBotaoApp();
+      if (
+        !SUPABASE_PUBLIC_KEY ||
+        SUPABASE_PUBLIC_KEY.startsWith("COLE_AQUI")
+      ) {
+        setStatus(
+          "Configuração pendente",
+          "A chave pública do Supabase ainda não foi configurada nesta página.",
+          "err",
+          "Defina SUPABASE_PUBLIC_KEY em index.html com a Publishable key do projeto."
+        );
         return;
       }
 
-      if (hasPkceCode && !accessToken) {
-        badge.textContent = 'Link validado';
-        badge.className = 'badge';
-        msg.textContent = 'Abra o aplicativo Odisséia para concluir o acesso.';
-        inst.textContent = 'Este link usa verificação direta no aplicativo. Volte ao Odisséia com o mesmo e-mail para entrar ou concluir a criação da senha.';
-        mostrarBotaoApp();
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        setStatus("Erro", "Biblioteca do Supabase não carregou.", "err");
         return;
       }
 
-      if (!accessToken) {
-        badge.textContent = 'Página de retorno';
-        badge.className = 'badge info';
-        msg.textContent = 'Esta página é usada para concluir convites e confirmações do aplicativo Odisséia.';
-        inst.textContent = 'Para usar seus convites, abra o aplicativo Odisséia e acesse Convites pendentes.';
-        mostrarBotaoApp();
-        return;
-      }
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("code");
+      const errorDesc = url.searchParams.get("error_description");
+      const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+      const hashError = hashParams.get("error_description");
 
-      if (!SUPABASE_PUBLIC_KEY  || SUPABASE_PUBLIC_KEY == 'SUPABASE_PUBLIC_KEY ') {
-        badge.textContent = 'Configuração pendente';
-        badge.className = 'badge erro';
-        msg.textContent = 'A chave pública do Supabase ainda não foi configurada nesta página.';
-        inst.textContent = 'Defina SUPABASE_PUBLIC_KEY em index.html com a chave anon/publishable do projeto.';
+      if (errorDesc || hashError) {
+        setStatus("Link inválido ou expirado", decodeURIComponent(errorDesc || hashError), "err");
         return;
       }
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-          method: 'GET',
-          headers: {
-            apikey: sb_publishable_Pi9lep1AcVrKBDfJE4-o9A_rC6in-Zu,
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
-
-        if (!res.ok) {
-          badge.textContent = 'Link inválido ou expirado';
-          badge.className = 'badge erro';
-          msg.textContent = 'Não foi possível validar sua sessão com este link.';
-          inst.textContent = 'Abra o aplicativo Odisséia e solicite um novo envio de convite ou de redefinição de senha.';
-          mostrarBotaoApp();
-          return;
-        }
-
-        usuarioAtual = await res.json();
-        const meta = usuarioAtual.user_metadata || {};
-        const email = usuarioAtual.email || '';
-        const wsNome = (meta.workspace_nome || '').trim();
-        const precisaSenha =
-          urlType === 'invite' ||
-          meta.requires_password_setup === true;
-        const ehRecuperacao = urlType === 'recovery';
-
-        if (!precisaSenha && !ehRecuperacao) {
-          badge.textContent = 'E-mail confirmado';
-          badge.className = 'badge';
-          msg.textContent = 'Seu link foi validado com sucesso.';
-          inst.textContent = 'Volte ao aplicativo Odisséia, entre com sua conta e abra a tela Convites pendentes para aceitar o convite.';
-          mostrarBotaoApp();
-          return;
-        }
-
-        emailInput.value = email;
-        const nomeSugerido = (meta.nome || meta.nome_sugerido || email.split('@')[0] || '').trim();
-        nomeInput.value = nomeSugerido;
-
-        if (ehRecuperacao && !precisaSenha) {
-          modoFluxo = 'recovery';
-          campoNome.classList.add('oculto');
-          badge.textContent = 'Redefinir senha';
-          badge.className = 'badge info';
-          msg.textContent = 'Crie uma nova senha para acessar sua conta.';
-          inst.textContent = '';
-          btnSalvar.textContent = 'Salvar nova senha';
+        if (code) {
+          const { error } = await client.auth.exchangeCodeForSession(code);
+          if (error) throw error;
         } else {
-          modoFluxo = 'invite';
-          badge.textContent = 'Criar conta';
-          badge.className = 'badge info';
-          msg.textContent = wsNome
-            ? `Você foi convidado para "${wsNome}".`
-            : 'Você recebeu um convite para o Odisséia.';
-          inst.textContent = 'Confirme seu nome e defina sua senha primeiro para concluir o cadastro.';
-          btnSalvar.textContent = 'Criar conta e senha';
-        }
-
-        validarRegrasSenha('');
-        form.classList.remove('oculto');
-      } catch (e) {
-        badge.textContent = 'Erro de conexão';
-        badge.className = 'badge erro';
-        msg.textContent = 'Não foi possível comunicar com o servidor agora.';
-        inst.textContent = 'Verifique sua internet e tente novamente.';
-      }
-    }
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      limparErroForm();
-
-      const nome = nomeInput.value.trim();
-      const senha = senhaInput.value;
-      const confirmar = confirmarInput.value;
-
-      if (modoFluxo === 'invite' && !nome) {
-        mostrarErroForm('Informe seu nome.');
-        return;
-      }
-      if (!validarRegrasSenha(senha)) {
-        mostrarErroForm('Atenda a todos os requisitos de senha acima.');
-        return;
-      }
-      if (senha !== confirmar) {
-        mostrarErroForm('As senhas não coincidem.');
-        return;
-      }
-
-      btnSalvar.disabled = true;
-      btnSalvar.textContent = 'Salvando...';
-
-      try {
-        const bodyUpdate =
-          modoFluxo === 'invite'
-            ? {
-                password: senha,
-                data: { nome, requires_password_setup: false },
-              }
-            : { password: senha };
-
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-          method: 'PUT',
-          headers: {
-            apikey: ,
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(bodyUpdate),
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.msg || data.error_description || data.message || 'Erro ao salvar senha.');
-        }
-
-        // Espelha perfil e resgata vínculo pendente sem travar caso a RPC não esteja exposta
-        if (modoFluxo === 'invite') {
-          try {
-            await fetch(`${SUPABASE_URL}/rest/v1/rpc/resgatar_convites_pendentes_usuario`, {
-              method: 'POST',
-              headers: {
-                apikey: ,
-                Authorization: `Bearer ${accessToken}`,
-                'Content-Type': 'application/json',
-              },
-              body: '{}',
+          const accessToken = hashParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token");
+          if (accessToken && refreshToken) {
+            const { error } = await client.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
             });
-          } catch (_) {}
-
-          if (usuarioAtual && usuarioAtual.id) {
-            try {
-              await fetch(
-                `${SUPABASE_URL}/rest/v1/usuarios?user_id=eq.${encodeURIComponent(usuarioAtual.id)}`,
-                {
-                  method: 'PATCH',
-                  headers: {
-                    apikey: ,
-                    Authorization: `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json',
-                    Prefer: 'return=minimal',
-                  },
-                  body: JSON.stringify({ nome }),
-                },
-              );
-            } catch (_) {}
+            if (error) throw error;
           }
         }
 
-        form.classList.add('oculto');
-        badge.textContent = modoFluxo === 'invite' ? 'Conta criada' : 'Senha atualizada';
-        badge.className = 'badge';
-        msg.textContent =
-          modoFluxo === 'invite'
-            ? `Sua conta (${emailInput.value}) e sua senha foram salvas com sucesso.`
-            : 'Sua nova senha foi salva com sucesso.';
-        inst.textContent =
-          modoFluxo === 'invite'
-            ? 'Abra o aplicativo Odisséia, entre com seu e-mail e a senha que você acabou de criar e acesse Convites pendentes para aceitar o convite.'
-            : 'Volte ao aplicativo Odisséia e entre com sua nova senha.';
-        mostrarBotaoApp();
+        const { data: { session } } = await client.auth.getSession();
+        const type = url.searchParams.get("type") || hashParams.get("type");
+
+        if (session && (type === "invite" || type === "recovery")) {
+          setStatus("Quase lá", "Crie sua senha para concluir o acesso ao Odisséia.", "ok");
+          passwordForm.style.display = "block";
+          passwordForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const password = document.getElementById("newPassword").value;
+            const { error } = await client.auth.updateUser({ password });
+            if (error) {
+              setStatus("Erro", error.message, "err");
+              return;
+            }
+            passwordForm.style.display = "none";
+            setStatus("Tudo pronto", "Senha definida! Você já pode voltar ao aplicativo Odisséia.", "ok");
+          }, { once: true });
+          return;
+        }
+
+        if (session) {
+          setStatus("Confirmado", "Seu e-mail foi verificado. Você já pode voltar ao aplicativo Odisséia.", "ok");
+          return;
+        }
+
+        setStatus(
+          "Link expirado ou aberto em outro navegador",
+          "Solicite um novo convite ou confirmação pelo aplicativo Odisséia.",
+          "err"
+        );
       } catch (err) {
-        mostrarErroForm(traduzirErro(err.message));
-        btnSalvar.disabled = false;
-        btnSalvar.textContent = modoFluxo === 'invite' ? 'Criar conta e senha' : 'Salvar nova senha';
+        setStatus(
+          "Não foi possível validar o link",
+          err?.message || "O link pode ter expirado ou já ter sido utilizado.",
+          "err"
+        );
       }
-    });
+    }
 
     iniciar();
   </script>
+</body>
+</html>
 </body>
 </html>
