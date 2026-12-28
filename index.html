@@ -52,14 +52,35 @@
     .muted { font-size: 13px; color: var(--muted); }
     form { text-align: left; margin-top: 16px; display: none; }
     label { display: block; font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
     input {
+      flex: 1;
       width: 100%;
       padding: 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 15px;
-      margin-bottom: 14px;
       background: #FFFFFF;
+    }
+    .toggle-btn {
+      width: auto;
+      padding: 0 12px;
+      background: #E7EFFA;
+      color: var(--primary);
+      font-size: 13px;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+    }
+    .err-text {
+      color: #991B1B;
+      font-size: 13px;
+      margin: -4px 0 12px;
+      min-height: 18px;
     }
     button {
       width: 100%;
@@ -83,8 +104,19 @@
 
     <form id="passwordForm">
       <label for="newPassword">Defina sua senha (mínimo 6 caracteres)</label>
-      <input id="newPassword" type="password" minlength="6" required autocomplete="new-password" />
-      <button type="submit">Salvar senha e concluir</button>
+      <div class="field-row">
+        <input id="newPassword" type="password" minlength="6" required autocomplete="new-password" />
+        <button type="button" class="toggle-btn" data-target="newPassword" aria-label="Mostrar ou ocultar senha">Ver</button>
+      </div>
+
+      <label for="confirmPassword">Confirmar senha</label>
+      <div class="field-row">
+        <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password" />
+        <button type="button" class="toggle-btn" data-target="confirmPassword" aria-label="Mostrar ou ocultar confirmação de senha">Ver</button>
+      </div>
+
+      <p id="passwordError" class="err-text" role="alert"></p>
+      <button id="submitPasswordBtn" type="submit">Salvar senha e concluir</button>
     </form>
   </main>
 
@@ -158,17 +190,51 @@
         if (session && (type === "invite" || type === "recovery")) {
           setStatus("Quase lá", "Crie sua senha para concluir o acesso ao Odisséia.", "ok");
           passwordForm.style.display = "block";
+          const newPasswordInput = document.getElementById("newPassword");
+          const confirmPasswordInput = document.getElementById("confirmPassword");
+          const passwordError = document.getElementById("passwordError");
+          const submitPasswordBtn = document.getElementById("submitPasswordBtn");
+
+          document.querySelectorAll(".toggle-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const target = document.getElementById(btn.dataset.target);
+              if (!target) return;
+              const isHidden = target.type === "password";
+              target.type = isHidden ? "text" : "password";
+              btn.textContent = isHidden ? "Ocultar" : "Ver";
+            });
+          });
+
           passwordForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const password = document.getElementById("newPassword").value;
+            const password = newPasswordInput.value;
+            const confirm = confirmPasswordInput.value;
+
+            if (password.length < 6) {
+              passwordError.textContent = "A senha deve ter pelo menos 6 caracteres.";
+              newPasswordInput.focus();
+              return;
+            }
+            if (password !== confirm) {
+              passwordError.textContent = "As senhas não coincidem.";
+              confirmPasswordInput.focus();
+              return;
+            }
+
+            passwordError.textContent = "";
+            submitPasswordBtn.disabled = true;
+
             const { error } = await client.auth.updateUser({ password });
             if (error) {
+              submitPasswordBtn.disabled = false;
+              passwordError.textContent = error.message;
               setStatus("Erro", error.message, "err");
               return;
             }
+
             passwordForm.style.display = "none";
             setStatus("Tudo pronto", "Senha definida! Você já pode voltar ao aplicativo Odisséia.", "ok");
-          }, { once: true });
+          });
           return;
         }
 
