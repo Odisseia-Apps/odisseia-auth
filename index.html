@@ -224,16 +224,24 @@
             passwordError.textContent = "";
             submitPasswordBtn.disabled = true;
 
-            const { error } = await client.auth.updateUser({ password });
-            if (error) {
+            const { data: updated, error } = await client.auth.updateUser({ password });
+            if (error || !updated?.user) {
               submitPasswordBtn.disabled = false;
-              passwordError.textContent = error.message;
-              setStatus("Erro", error.message, "err");
+              const msg = error?.message || "Não foi possível confirmar a atualização da senha.";
+              passwordError.textContent = msg;
+              setStatus("Erro", msg, "err");
               return;
             }
 
+            // Garante que não fique sessão residual presa no navegador após definir a senha
+            await client.auth.signOut({ scope: "local" }).catch(() => {});
+
             passwordForm.style.display = "none";
-            setStatus("Tudo pronto", "Senha definida! Você já pode voltar ao aplicativo Odisséia.", "ok");
+            setStatus(
+              "Tudo pronto",
+              "Senha definida! Volte ao aplicativo Odisséia e faça login com seu e-mail e senha.",
+              "ok"
+            );
           });
           return;
         }
